@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MyData 平臺資安事件｜始末、補償不足、13 天空窗期與成本試算</title>
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --surface: #ffffff;
+      --surface-soft: #f0ece3;
+      --ink: #1f2421;
+      --muted: #5b635e;
+      --accent: #9b2c2c;
+      --accent-soft: #fdf2f2;
+      --teal: #1f5c57;
+      --teal-soft: #edf6f5;
+      --amber: #8a5308;
+      --amber-soft: #fef7e8;
+      --border: #dcd6c9;
+      --radius: 14px;
+      --shadow: 0 8px 24px rgba(31, 36, 33, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.7;
+      font-size: 16px;
+    }
+
+    a {
+      color: var(--teal);
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+
+    header.hero {
+      background: linear-gradient(135deg, #1b2826 0%, #2d3e3a 55%, #4a2323 100%);
+      color: #fff;
+      padding: 44px 20px 36px;
+      border-bottom: 4px solid var(--accent);
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .badge.alert {
+      background: rgba(180, 50, 50, 0.35);
+      border-color: rgba(255, 170, 170, 0.5);
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-size: clamp(26px, 4vw, 38px);
+      line-height: 1.25;
+      letter-spacing: 0.02em;
+    }
+
+    .hero p {
+      margin: 0 0 22px;
+      max-width: 780px;
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 16.5px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 15px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 0.12s ease, opacity 0.12s ease;
+    }
+    .btn:active {
+      transform: scale(0.98);
+    }
+    .btn-primary {
+      background: #fff;
+      color: #1b2826;
+    }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+    .btn-accent {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    nav.sticky-nav {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(246, 244, 239, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 10px 0;
+      scrollbar-width: none;
+    }
+    .nav-inner::-webkit-scrollbar {
+      display: none;
+    }
+
+    .nav-link {
+      white-space: nowrap;
+      padding: 7px 13px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .nav-link:hover,
+    .nav-link.active {
+      background: var(--teal);
+      color: #fff;
+      text-decoration: none;
+    }
+
+    main {
+      padding: 32px 0 64px;
+    }
+
+    section {
+      margin-bottom: 40px;
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 24px;
+      border-left: 5px solid var(--teal);
+      padding-left: 12px;
+    }
+
+    .section-sub {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 18px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .callout {
+      border-radius: 12px;
+      padding: 16px 18px;
+      border-left: 4px solid var(--amber);
+      background: var(--amber-soft);
+      margin-top: 14px;
+    }
+    .callout.danger {
+      border-left-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .callout.info {
+      border-left-color: var(--teal);
+      background: var(--teal-soft);
+    }
+
+    /* Timeline */
+    .timeline {
+      position: relative;
+      padding-left: 24px;
+      border-left: 3px solid var(--border);
+    }
+    .tl-item {
+      position: relative;
+      margin-bottom: 18px;
+    }
+    .tl-item::before {
+      content: "";
+      position: absolute;
+      left: -31px;
+      top: 6px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--teal);
+      border: 3px solid var(--bg);
+    }
+    .tl-item.warn::before {
+      background: var(--accent);
+    }
+    .tl-date {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .tl-title {
+      font-weight: 700;
+      font-size: 16.5px;
+      margin: 2px 0;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      padding: 9px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--ink);
+    }
+    .tab-btn.active {
+      background: var(--teal);
+      color: #fff;
+      border-color: var(--teal);
+    }
+    .tab-panel {
+      display: none;
+    }
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* Risk Cards */
+    .risk-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 8px;
+    }
+
+    /* Comparison Table */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 15px;
+    }
+    th, td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: var(--surface-soft);
+      font-weight: 700;
+    }
+
+    /* Calculator */
+    .calc-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 20px;
+    }
+    @media (max-width: 820px) {
+      .calc-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .check-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 8px;
+      background: var(--surface);
+    }
+    .check-row label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .input-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .field {
+      flex: 1 1 180px;
+    }
+    .field label {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: var(--muted);
+    }
+    .field input {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 15px;
+    }
+
+    .summary-box {
+      background: #1b2826;
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .total-num {
+      font-size: 36px;
+      font-weight: 800;
+      color: #ffd166;
+      margin: 6px 0 12px;
+    }
+    .summary-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 14.5px;
+      padding: 6px 0;
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.2);
+    }
+
+    /* Complaint Template */
+    textarea.letter-box {
+      width: 100%;
+      min-height: 250px;
+      padding: 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-family: inherit;
+      font-size: 14.5px;
+      line-height: 1.65;
+      background: var(--surface-soft);
+      color: var(--ink);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #1f2421;
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-weight: 600;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.2s ease;
+      pointer-events: none;
+      z-index: 100;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 24px 0 40px;
+      color: var(--muted);
+      font-size: 13.5px;
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="container">
+      <div class="badge-row">
+        <span class="badge alert">資安事件專題整理</span>
+        <span class="badge">公告日期：民國 115 年 12 月 30 日</span>
+        <span class="badge">配套與權益分析</span>
+      </div>
+      <h1>MyData 平臺資安事件：從發生、延遲公布到換號成本的全面檢視</h1>
+      <p>
+        官方公告受影響當事人可免費變更國民身分證字號（統號），但護照、台胞證、銀行、證券與實名制服務的連鎖變更與費用卻由民眾自行承擔。本頁整合事件始末、質詢焦點、13 天空窗期風險、成本試算與申訴範本。
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="https://check.moda.gov.tw" target="_blank" rel="noopener">前往個資影響查詢系統</a>
+        <a class="btn btn-ghost" href="#calculator">試算我的隱形成本</a>
+        <a class="btn btn-ghost" href="#complaint">複製陳情信範本</a>
+      </div>
+    </div>
+  </header>
+
+  <nav class="sticky-nav" aria-label="章節導覽">
+    <div class="container nav-inner">
+      <a class="nav-link active" href="#origin">事件始末與質詢</a>
+      <a class="nav-link" href="#gap-13-days">13 天空窗期風險</a>
+      <a class="nav-link" href="#plans">補償方案比較</a>
+      <a class="nav-link" href="#shortcomings">配套不足對比</a>
+      <a class="nav-link" href="#calculator">隱形成本試算</a>
+      <a class="nav-link" href="#complaint">申訴與陳情</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <!-- 1. 事件始末、原因與質詢 -->
+    <section id="origin">
+      <div class="section-head">
+        <h2>一、事件始末：整體原因、發生經過與立法院質詢</h2>
+        <span class="section-sub">含技術疑點、時間軸與朝野訴求整理</span>
+      </div>
+
+      <div class="grid-2" style="margin-bottom: 18px;">
+        <div class="card">
+          <h3 style="margin-top:0;">整體事件原因與攻防說法</h3>
+          <p>
+            駭客疑似利用 AI 工具，以美國 San Jose 跳板 IP 繞過 MyData 身分驗證機制後，透過 API 批次讀取內政部戶籍相關資料。
+          </p>
+          <div class="callout info">
+            <strong>官方說法：</strong>數位發展部強調「未直接入侵戶政核心系統」，並於偵測異常後進行阻斷與通報。
+          </div>
+          <div class="callout danger">
+            <strong>民間與立委疑點：</strong>身分驗證防線被繞過仍屬重大資安破口，且外洩資料牽涉身分證字號與戶籍欄位，實質風險極高。
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-top:0;">立法院質詢與各黨派訴求</h3>
+          <ul style="margin:0; padding-left:20px;">
+            <li><strong>資安治理與預算責任：</strong>在野黨團與立委要求部長林宜敬說明資安防護為何失守、委外與稽核機制是否流於形式。</li>
+            <li><strong>延遲 13 天公布爭議：</strong>質疑為何 12 月 16 日通報後拖到 12 月 29 日才對外說明，是否涉及「先壓後報」。</li>
+            <li><strong>法定賠償訴求：</strong>部分立委（如羅智強等）主張應依《個人資料保護法》第 28 條第 3 項研議每人每件 500 元至 2 萬元賠償標準。</li>
+            <li><strong>跨部會配套：</strong>要求不能只免除戶政規費，應協調外交部、金管會與民間業者建立減免或補助機制。</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0;">關鍵時間軸</h3>
+        <div class="timeline">
+          <div class="tl-item">
+            <div class="tl-date">11 月初</div>
+            <div class="tl-title">疑似分批讀取起點</div>
+            <div>依後續調查研判，異常查詢或資料讀取可能自此時起逐步累積。</div>
+          </div>
+          <div class="tl-item warn">
+            <div class="tl-date">12 月 16 日 16:20</div>
+            <div class="tl-title">發現異常並通報第 3 級資安事件</div>
+            <div>內部啟動應變與阻斷，但社會大眾與受影響當事人尚未收到示警。</div>
+          </div>
+          <div class="tl-item warn">
+            <div class="tl-date">12 月 29 日（相隔 13 天）</div>
+            <div class="tl-title">正式對外公布事件</div>
+            <div>資訊空窗期長達近兩週，引發延遲示警與風險轉嫁質疑。</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-date">12 月 30 日（民國 115 年）</div>
+            <div class="tl-title">戶政公告開放查詢與免費變更統號</div>
+            <div>受影響者可至戶政事務所申請變更統號或換發身分證，免收戶政規費。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 13 天空窗期風險 -->
+    <section id="gap-13-days">
+      <div class="section-head">
+        <h2>二、關鍵 13 天資訊空窗期：可能衍生的 5 大問題</h2>
+        <span class="section-sub">12/16 通報至 12/29 公布期間的連鎖風險</span>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <div class="risk-num">1</div>
+          <h3 style="margin:0 0 6px;">詐騙集團的「黃金操作期」</h3>
+          <p style="margin:0;">外洩資料若在暗網或黑市流通、交叉比對，詐騙集團有近兩週時間針對性編造劇本，受害者卻毫無防備。</p>
+        </div>
+        <div class="card">
+          <div class="risk-num">2</div>
+          <h3 style="margin:0 0 6px;">錯失即時止損與防護</h3>
+          <p style="margin:0;">民眾無法提前提高警覺、檢視異常授權、強化雙重驗證或凍結高風險帳戶。</p>
+        </div>
+        <div class="card">
+          <div class="risk-num">3</div>
+          <h3 style="margin:0 0 6px;">跨部門與民間風控延後</h3>
+          <p style="margin:0;">銀行、電信、電商等高度依賴身分證字號與戶籍欄位核驗的機構，難以及早啟動加強警示。</p>
+        </div>
+        <div class="card">
+          <div class="risk-num">4</div>
+          <h3 style="margin:0 0 6px;">二次釣魚網站趁隙而入</h3>
+          <p style="margin:0;">資訊不對稱加上後續需透過網址查詢，容易出現仿冒查詢頁騙取個資、信用卡或網銀帳密。</p>
+        </div>
+        <div class="card">
+          <div class="risk-num">5</div>
+          <h3 style="margin:0 0 6px;">公信力與「蓋牌」質疑</h3>
+          <p style="margin:0;">即使官方主張需釐清範圍與通知方式，近兩週的沉默仍會削弱民眾對資安治理的信任。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 補償方案比較 -->
+    <section id="plans">
+      <div class="section-head">
+        <h2>三、官方補償方案比較</h2>
+        <span class="section-sub">切換頁籤查看兩條路線的優缺點</span>
+      </div>
+
+      <div class="card">
+        <div class="tabs" role="tablist">
+          <button class="tab-btn active" data-tab="plan-a">方案 A：變更身分證字號（統號）</button>
+          <button class="tab-btn" data-tab="plan-b">方案 B：換證不改號</button>
+        </div>
+
+        <div id="plan-a" class="tab-panel active">
+          <h3>適用情境：確認為資料外流對象且希望切斷舊號關聯</h3>
+          <ul>
+            <li><strong>戶政端：</strong>國民身分證、戶口名簿、戶籍謄本免收規費（需向戶籍地戶政事務所申請）。</li>
+            <li><strong>安全效果：</strong>對切斷舊字號被長期冒用較具實質意義。</li>
+            <li><strong>最大痛點：</strong>護照、台胞證、駕照、銀行、證券、保單與實名制帳號全部需重新辦理，費用與時間成本極高。</li>
+          </ul>
+        </div>
+
+        <div id="plan-b" class="tab-panel">
+          <h3>適用情境：查詢顯示「戶政國民身分證資料」外流、不想大改生活資料</h3>
+          <ul>
+            <li><strong>戶政端：</strong>可向任一戶政事務所免費換領新身分證。</li>
+            <li><strong>便利性：</strong>免去跨機關與跨銀行大改資料的痛苦。</li>
+            <li><strong>最大痛點：</strong>身分證字號本身未變，若外洩欄位包含字號，仍無法徹底消除冒用風險。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 配套不足對比 -->
+    <section id="shortcomings">
+      <div class="section-head">
+        <h2>四、補償措施的不足：政府免的 vs. 人民吞的</h2>
+        <span class="section-sub">制度設計與實際生活成本的落差</span>
+      </div>
+
+      <div class="card" style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:22%;">類別</th>
+              <th style="width:34%;">公告免規費／處理範圍</th>
+              <th style="width:44%;">實際造成的其他影響與成本</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>身分與戶籍文件</strong></td>
+              <td>身分證、戶口名簿、戶籍謄本免規費</td>
+              <td>需跑戶籍地戶政所、備妥照片或影像核對，仍占去工作與通勤時間。</td>
+            </tr>
+            <tr>
+              <td><strong>跨境與交通證件</strong></td>
+              <td>無跨國免費機制</td>
+              <td>護照、台胞證、各國簽證、駕照／行照變更或重辦，皆需自費與重新排程。</td>
+            </tr>
+            <tr>
+              <td><strong>金融與投資帳戶</strong></td>
+              <td>未納入免費配套</td>
+              <td>銀行帳戶、信用卡、證券戶、自動扣繳、貸款與憑證需逐家核對變更。</td>
+            </tr>
+            <tr>
+              <td><strong>民間實名制服務</strong></td>
+              <td>無統一同步機制</td>
+              <td>電信、水電、電商、電子支付與醫療／保險系統需個別重新驗證。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 5. 隱形成本試算器 -->
+    <section id="calculator">
+      <div class="section-head">
+        <h2>五、改號隱形成本試算器（可自行調整）</h2>
+        <span class="section-sub">預設為參考估算值，可依實際情況修改</span>
+      </div>
+
+      <div class="calc-grid">
+        <div class="card">
+          <h3 style="margin-top:0;">勾選需重辦或變更的項目</h3>
+
+          <div class="check-row">
+            <label><input type="checkbox" class="cost-item" data-cost="1300" checked /> 護照重辦／變更（參考）</label>
+            <strong>NT$ 1,300</strong>
+          </div>
+          <div class="check-row">
+            <label><input type="checkbox" class="cost-item" data-cost="1500" checked /> 台胞證重辦／代辦（參考）</label>
+            <strong>NT$ 1,500</strong>
+          </div>
+          <div class="check-row">
+            <label><input type="checkbox" class="cost-item" data-cost="200" /> 駕照／行照相關規費（參考）</label>
+            <strong>NT$ 200</strong>
+          </div>
+
+          <div class="input-group">
+            <div class="field">
+              <label for="bankCount">需變更的銀行／證券／信用卡家數</label>
+              <input id="bankCount" type="number" min="0" max="30" value="3" />
+            </div>
+            <div class="field">
+              <label for="bankFee">每家交通／雜支估算（元）</label>
+              <input id="bankFee" type="number" min="0" max="5000" step="50" value="150" />
+            </div>
+            <div class="field">
+              <label for="leaveDays">請假／跑流程天數</label>
+              <input id="leaveDays" type="number" min="0" max="30" value="1" />
+            </div>
+            <div class="field">
+              <label for="dailyWage">每日薪資／工時價值（元）</label>
+              <input id="dailyWage" type="number" min="0" max="20000" step="100" value="1800" />
+            </div>
+          </div>
+        </div>
+
+        <div class="summary-box">
+          <div>
+            <div style="font-size:14px; opacity:0.8;">預估自付與時間成本總計</div>
+            <div class="total-num" id="totalCost">NT$ 5,050</div>
+            <div class="summary-line"><span>證件重辦費</span><span id="docCost">NT$ 2,800</span></div>
+            <div class="summary-line"><span>金融／機構往來雜支</span><span id="bankCost">NT$ 450</span></div>
+            <div class="summary-line"><span>請假／工時機會成本</span><span id="timeCost">NT$ 1,800</span></div>
+          </div>
+          <p style="margin:16px 0 0; font-size:13.5px; opacity:0.85;">
+            建議：若實際辦理，請務必保留收據、繳費證明與請假紀錄，作為後續申訴或求償佐證。
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. 申訴與陳情 -->
+    <section id="complaint">
+      <div class="section-head">
+        <h2>六、申訴管道與一鍵複製陳情信範本</h2>
+        <span class="section-sub">可依需求調整後寄送</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="margin-top:0;">常見申訴與救濟管道</h3>
+          <ul style="margin:0; padding-left:20px;">
+            <li><strong>行政院院長信箱／數位發展部民意信箱：</strong>反映配套不足、要求研議跨部會換證補助。</li>
+            <li><strong>國家賠償請求：</strong>若確認屬公務機關管理疏失致損，檢附單據向主管機關請求國賠。</li>
+            <li><strong>監察院陳情：</strong>針對行政延遲、配套不當或推卸責任提出陳情。</li>
+            <li><strong>立法委員服務處：</strong>請立委於質詢或協調會要求跨部會減免機制。</li>
+          </ul>
+          <div style="margin-top:16px;">
+            <button class="btn btn-accent" id="copyBtn" type="button">一鍵複製陳情信範本</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-top:0;">陳情信草稿</h3>
+          <textarea id="letterText" class="letter-box">主旨：建請檢討 MyData 平臺資安事件配套措施，並研議跨部會換證費用補助與 13 天通報延遲責任
+
+說明：
+本人關注數位發展部公告 MyData 平臺資安事件及後續變更國民身分證字號配套。雖然戶政機關免收身分證、戶口名簿及戶籍謄本規費，但民眾若辦理變更字號，護照、台胞證、駕照、銀行、證券、保單及各項實名制服務仍需自行承擔重辦費用、交通支出與請假時間成本。
+
+此外，事件自 12 月 16 日通報至 12 月 29 日對外公布相隔 13 天，期間民眾難以即時防範詐騙與冒用風險。建請主管機關：
+1. 完整說明 13 天資訊空窗期之決策與風險控管機制。
+2. 協調外交部、金管會及相關單位建立換證減免或專案補助方案。
+3. 明確公告受影響民眾留存單據申請補償或國家賠償之程序。
+
+此致
+數位發展部／行政院院長信箱</textarea>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      本網頁為資訊整理與互動試算工具，實際法規適用、查詢結果與補償認定請以官方公告及主管機關最新說明為準。
+    </div>
+  </footer>
+
+  <div class="toast" id="toast">已複製陳情信範本</div>
+
+  <script>
+    // Tabs
+    const tabBtns = document.querySelectorAll(".tab-btn");
+    const tabPanels = document.querySelectorAll(".tab-panel");
+    tabBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        tabBtns.forEach((b) => b.classList.remove("active"));
+        tabPanels.forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    // Calculator
+    const fmt = (n) => "NT$ " + Math.max(0, Math.round(n)).toLocaleString("zh-Hant-TW");
+    const costItems = document.querySelectorAll(".cost-item");
+    const bankCount = document.getElementById("bankCount");
+    const bankFee = document.getElementById("bankFee");
+    const leaveDays = document.getElementById("leaveDays");
+    const dailyWage = document.getElementById("dailyWage");
+
+    function calcTotal() {
+      let docSum = 0;
+      costItems.forEach((cb) => {
+        if (cb.checked) docSum += Number(cb.dataset.cost || 0);
+      });
+      const bankSum = (Number(bankCount.value) || 0) * (Number(bankFee.value) || 0);
+      const timeSum = (Number(leaveDays.value) || 0) * (Number(dailyWage.value) || 0);
+      const total = docSum + bankSum + timeSum;
+
+      document.getElementById("docCost").textContent = fmt(docSum);
+      document.getElementById("bankCost").textContent = fmt(bankSum);
+      document.getElementById("timeCost").textContent = fmt(timeSum);
+      document.getElementById("totalCost").textContent = fmt(total);
+    }
+
+    [...costItems, bankCount, bankFee, leaveDays, dailyWage].forEach((el) => {
+      el.addEventListener("input", calcTotal);
+      el.addEventListener("change", calcTotal);
+    });
+    calcTotal();
+
+    // Copy complaint letter
+    const copyBtn = document.getElementById("copyBtn");
+    const letterText = document.getElementById("letterText");
+    const toast = document.getElementById("toast");
+
+    copyBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(letterText.value);
+      } catch (_) {
+        letterText.select();
+        document.execCommand("copy");
+      }
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2000);
+    });
+
+    // Active nav highlight on scroll
+    const sections = document.querySelectorAll("main section[id]");
+    const navLinks = document.querySelectorAll(".nav-link");
+    window.addEventListener("scroll", () => {
+      let current = "";
+      sections.forEach((sec) => {
+        if (window.scrollY >= sec.offsetTop - 110) current = sec.id;
+      });
+      navLinks.forEach((link) => {
+        link.classList.toggle("active", link.getAttribute("href") === "#" + current);
+      });
+    }, { passive: true });
+  </script>
+</body>
+</html>
